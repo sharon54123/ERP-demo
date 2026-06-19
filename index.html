@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>御策智造學院 ｜ 營運導航儀表板</title>
+<style>
+:root{
+  --navy:#0B1E33; --navy2:#102942; --navy3:#16324f; --card:#13283f;
+  --gold:#C69C6D; --gold-br:#D4AF37; --gold-lt:#E8C77A; --blu:#23456E;
+  --ink:#E7EDF5; --muted:#93A6BD; --line:#21405f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 700px at 80% -10%, #14304d 0%, transparent 60%),
+    radial-gradient(900px 600px at -10% 20%, #122a45 0%, transparent 55%),
+    var(--navy);
+  color:var(--ink);
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",-apple-system,"Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+/* navigation chart motif */
+.bg-chart{position:fixed;inset:0;pointer-events:none;opacity:.10;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:30px 22px 60px}
+header.brand{display:flex;align-items:center;gap:18px;padding:8px 0 22px;border-bottom:1px solid var(--line);position:relative}
+header.brand .logo{flex:0 0 auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+header.brand h1{margin:0;font-size:26px;letter-spacing:2px;color:var(--gold-lt);font-weight:700}
+header.brand .en{margin-top:2px;font-size:11px;letter-spacing:3px;color:var(--muted);font-family:"Helvetica Neue",Arial}
+header.brand .right{margin-left:auto;text-align:right}
+header.brand .right .t{font-size:15px;color:var(--ink);letter-spacing:1px}
+header.brand .right .s{font-size:11px;color:var(--gold);letter-spacing:1px;margin-top:3px}
+/* precision scale rule */
+.scale{height:14px;margin:18px 0 22px;background:
+  linear-gradient(var(--gold),var(--gold)) left center/100% 1px no-repeat;
+  position:relative;opacity:.55}
+.scale::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 1px,transparent 1px,transparent 28px);background-position:center;background-size:100% 9px;background-repeat:repeat-x}
+.section-title{display:flex;align-items:center;gap:10px;margin:30px 0 14px;font-size:16px;color:var(--ink);letter-spacing:1px}
+.section-title .bar{width:4px;height:18px;background:var(--gold);border-radius:2px}
+.section-title .en{font-size:11px;color:var(--muted);letter-spacing:2px;font-family:Arial}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:linear-gradient(160deg,var(--card),var(--navy2));border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:56px;height:56px;border:1px solid var(--gold);border-radius:50%;opacity:.18}
+.kpi .lab{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.kpi .val{font-size:23px;font-weight:700;color:var(--gold-lt);margin-top:8px;letter-spacing:.5px}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px}
+.card{background:linear-gradient(160deg,var(--card),var(--navy2));border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:0 0 4px;font-size:14.5px;color:var(--ink);letter-spacing:.5px;font-weight:600}
+.card .cap{font-size:11px;color:var(--muted);margin-bottom:12px;font-family:Arial;letter-spacing:1px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.barrow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12.5px}
+.barrow .nm{flex:0 0 96px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .track{flex:1;height:14px;background:#0d2238;border-radius:7px;overflow:hidden}
+.barrow .fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--gold-dk,#9C7B45),var(--gold-lt))}
+.barrow .vv{flex:0 0 auto;color:var(--gold-lt);font-size:11.5px;min-width:64px;text-align:right}
+table.mini{width:100%;border-collapse:collapse;font-size:12.5px}
+table.mini th{color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:11.5px}
+table.mini td{padding:7px 8px;border-bottom:1px solid #18324c}
+table.mini td.r{text-align:right;color:var(--gold-lt)}
+table.mini tr:hover td{background:#0f2741}
+.rank{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:var(--blu);color:var(--gold-lt);font-size:11px;margin-right:6px}
+.gauge-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column}
+.note{font-size:11px;color:var(--muted);margin-top:8px}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11.5px;letter-spacing:1px}
+footer .en{font-family:Arial;font-size:10px;letter-spacing:2px;margin-top:4px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg class="bg-chart" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#C69C6D" stroke-width="1">
+    <circle cx="500" cy="420" r="120"/><circle cx="500" cy="420" r="220"/><circle cx="500" cy="420" r="330"/><circle cx="500" cy="420" r="450"/>
+    <line x1="0" y1="420" x2="1000" y2="420"/><line x1="500" y1="-100" x2="500" y2="1000"/>
+    <line x1="150" y1="70" x2="850" y2="770"/><line x1="850" y1="70" x2="150" y2="770"/>
+  </g>
+</svg>
+<div class="wrap">
+  <header class="brand">
+    <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" viewBox="0 0 256 256">
+
+  <path d="m126.7 6.33 0.95 53.87c-27.46 0.97-49.54 14.63-62.32 45.14l-10.86 2.28c4.35-12.85 10.47-22.13 18.84-33.09l-5.46-11.41 10.89 5.48c11.18-10.02 21-15.35 38.2-18.43l9.76-43.84z" fill="url(#paint0_linear_273_153)"/>
+  <path d="m20.32 116.1 15.29-2.58c7.48-39.47 38.17-69.79 77.11-76.5l4.37-17.99c-47.61 4.13-91.22 45.82-96.77 97.07z" fill="url(#paint1_linear_273_153)"/>
+  <path d="m137.7 20.12 2.64 15.41c38.45 7.53 68.02 36.65 74.86 78.7l18.17 2.76c-4.41-46.21-44.2-90.93-95.67-96.87z" fill="url(#paint2_linear_273_153)"/>
+  <path d="m138.4 50.62c15.74 3.12 28.39 9.56 40.44 19.88l10.15-6.69-5.04 11.98c11 12.22 17.61 26.22 19.39 42.58l46.69 10.19-57.91 1.46c1.82-30.81-16.36-57.63-46.78-66.38l-6.94-13.02z" fill="url(#paint3_linear_273_153)"/>
+  <path d="m5.31 127.1 57.05-0.97c-0.43 28 17.35 55.76 46.93 63.84l0.83 12.11c-14.01-3.19-24.83-9.86-35-19.31l-8.21 5.96 5.47-11.13c-10.6-10.81-17.1-22.13-20.42-39.53l-46.65-10.97z" fill="url(#paint4_linear_273_153)"/>
+  <path d="m21.19 137.8 16.43 3.7c6.59 36.44 37.65 68.78 78.44 73.45l1.68 17.4c-48.46-0.64-91.59-43.3-96.55-94.55z" fill="url(#paint5_linear_273_153)"/>
+  <path d="m234.6 137-16.16 2.34c-7.16 38.13-35.79 68.79-76.25 76.13l-3.58 15.99c47.19-4.62 90.37-44.17 95.99-94.46z" fill="url(#paint6_linear_273_153)"/>
+  <path d="m190.7 145.7 10.3 0.97c-5 12.97-10.3 21.78-16.87 29.97l3.86 10.25-7.74-5.88c-13.42 13.12-26.49 19.03-45.11 21.75l-10.29 45.61-3.12-56.88c29.45-0.57 55.39-15.4 68.97-45.79z" fill="url(#paint7_linear_273_153)"/>
+  <path d="m86.32 129.2 32.75 7.18 6.37 29.19 38.85-74.23-77.97 37.86z" fill="url(#paint8_linear_273_153)"/>
+  <defs>
+    <linearGradient id="paint0_linear_273_153" x1="91.1" x2="91.1" y1="6.325" y2="107.6" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint1_linear_273_153" x1="68.7" x2="68.7" y1="18.99" y2="116.1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint2_linear_273_153" x1="185.6" x2="185.6" y1="20.12" y2="117" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint3_linear_273_153" x1="194.2" x2="194.2" y1="50.62" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint4_linear_273_153" x1="61.52" x2="61.52" y1="126.1" y2="202.1" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint5_linear_273_153" x1="69.47" x2="69.47" y1="137.8" y2="232.3" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint6_linear_273_153" x1="186.6" x2="186.6" y1="137" y2="231.4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint7_linear_273_153" x1="161.4" x2="161.4" y1="145.7" y2="248.4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+    <linearGradient id="paint8_linear_273_153" x1="125.3" x2="125.3" y1="91.33" y2="165.6" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCE99A" offset="0"/>
+      <stop stop-color="#A97C38" offset="1"/>
+    </linearGradient>
+  </defs>
+</svg></div>
+    <div>
+      <h1>御策智造學院</h1>
+      <div class="en">SOVEREIGN INTELLIGENT MANUFACTURING ACADEMY</div>
+    </div>
+    <div class="right">
+      <div class="t">營運導航儀表板</div>
+      <div class="s">OPERATIONS NAVIGATION DASHBOARD</div>
+    </div>
+  </header>
+  <div class="scale"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="section-title"><span class="bar"></span>銷售營運趨勢<span class="en">SALES &amp; SHIPMENT TREND</span></div>
+  <div class="card">
+    <h3>月度訂單金額 vs. 銷貨金額</h3>
+    <div class="cap">MONTHLY SALES ORDER vs SHIPMENT ｜ NT$</div>
+    <div id="trend"></div>
+    <div class="legend"><span><i style="background:#D4AF37"></i>訂單金額</span><span><i style="background:#5C9DC0"></i>銷貨金額</span></div>
+  </div>
+
+  <div class="section-title"><span class="bar"></span>客戶與業務<span class="en">CUSTOMERS &amp; SALES FORCE</span></div>
+  <div class="grid3">
+    <div class="card"><h3>客戶地區分布</h3><div class="cap">CUSTOMERS BY REGION</div><div id="region"></div></div>
+    <div class="card"><h3>訂單金額・地區占比</h3><div class="cap">SALES ORDER BY REGION</div><div id="regionAmt"></div></div>
+    <div class="card"><h3>業務員業績</h3><div class="cap">SALES BY PERSON</div><div id="sales"></div></div>
+  </div>
+
+  <div class="section-title"><span class="bar"></span>主力客戶<span class="en">TOP CUSTOMERS</span></div>
+  <div class="grid2">
+    <div class="card"><h3>Top 10 客戶・訂單金額</h3><div class="cap">TOP 10 BY SALES ORDER</div><div id="topcust"></div></div>
+    <div class="card"><h3>客戶付款條件分布</h3><div class="cap">CUSTOMERS BY PAYMENT TERM</div><div id="pay"></div>
+      <table class="mini" id="custTbl" style="margin-top:14px"></table></div>
+  </div>
+
+  <div class="section-title"><span class="bar"></span>採購與供應鏈<span class="en">PROCUREMENT &amp; SUPPLY</span></div>
+  <div class="grid2">
+    <div class="card"><h3>Top 供應廠商・採購金額</h3><div class="cap">TOP VENDORS BY PO AMOUNT</div><div id="vendor"></div></div>
+    <div class="card"><h3>應付帳款狀態</h3><div class="cap">ACCOUNTS PAYABLE</div><div id="ap"></div></div>
+  </div>
+
+  <div class="section-title"><span class="bar"></span>製造與庫存<span class="en">MANUFACTURING &amp; INVENTORY</span></div>
+  <div class="grid3">
+    <div class="card gauge-wrap"><h3 style="align-self:flex-start">製令生產良率</h3><div class="cap" style="align-self:flex-start">WORK-ORDER YIELD</div><div id="yield"></div></div>
+    <div class="card"><h3>製令狀態</h3><div class="cap">WORK ORDERS BY STATUS</div><div id="wostatus"></div></div>
+    <div class="card"><h3>品號分類・件數</h3><div class="cap">ITEMS BY CATEGORY</div><div id="invcat"></div></div>
+  </div>
+
+  <footer>
+    御策智造學院　SOVEREIGN INTELLIGENT MANUFACTURING ACADEMY　｜　資料來源：ERP DEMO 範例資料庫（日期已換算至 2024–2026，金額單位 NTD）
+    <div class="en">以智慧定義製造的未來　·　DEFINING THE FUTURE OF MANUFACTURING WITH INTELLIGENCE</div>
+  </footer>
+</div>
+
+<script>
+const D = {"customers": {"total": 45, "by_region": {"北部": 24, "中部": 12, "南部": 4, "海外": 5}, "by_payment": {"90天": 11, "45天": 12, "60天": 12, "30天": 10}}, "sales_orders": {"count": 386, "amount": 198840500, "tax": 9941978, "avg": 515131, "confirmed": 386, "trend": [{"m": "2024-07", "amt": 4258650}, {"m": "2024-08", "amt": 5173250}, {"m": "2024-09", "amt": 6384200}, {"m": "2024-10", "amt": 4796500}, {"m": "2024-11", "amt": 9037000}, {"m": "2024-12", "amt": 6169600}, {"m": "2025-01", "amt": 8281150}, {"m": "2025-02", "amt": 4264000}, {"m": "2025-03", "amt": 2762250}, {"m": "2025-04", "amt": 11180250}, {"m": "2025-05", "amt": 10002150}, {"m": "2025-06", "amt": 10265400}, {"m": "2025-07", "amt": 7379900}, {"m": "2025-08", "amt": 11245950}, {"m": "2025-09", "amt": 7162500}, {"m": "2025-10", "amt": 12461600}, {"m": "2025-11", "amt": 10445150}, {"m": "2025-12", "amt": 15726450}, {"m": "2026-01", "amt": 6464450}, {"m": "2026-02", "amt": 7169950}, {"m": "2026-03", "amt": 10034600}, {"m": "2026-04", "amt": 7991750}, {"m": "2026-05", "amt": 12839200}, {"m": "2026-06", "amt": 7344600}], "top_customers": [{"name": "茂光電", "code": "1101", "amt": 22169050}, {"name": "勤東工業", "code": "1111", "amt": 18327600}, {"name": "東弘自動化", "code": "1109", "amt": 12335150}, {"name": "東友電機", "code": "1139", "amt": 11827350}, {"name": "義弘能源", "code": "1124", "amt": 10971250}, {"name": "台瑞系統", "code": "1107", "amt": 10111050}, {"name": "台電子", "code": "400-2", "amt": 9459750}, {"name": "耀聯實業", "code": "1126", "amt": 8440500}, {"name": "茂義實業", "code": "1113", "amt": 7668250}, {"name": "東勝能源", "code": "1132", "amt": 7505050}], "by_salesperson": [{"code": "0004", "amt": 77899450, "cnt": 172, "name": "黃業務"}, {"code": "0015", "amt": 51252200, "cnt": 95, "name": "0015"}, {"code": "0019", "amt": 27605850, "cnt": 36, "name": "0019"}, {"code": "0023", "amt": 24254650, "cnt": 45, "name": "0023"}, {"code": "0011", "amt": 14376150, "cnt": 30, "name": "許倉管"}, {"code": "0007", "amt": 3452200, "cnt": 8, "name": "林會計"}], "by_region": {"北部": 113395300, "海外": 27582200, "中部": 42458850, "南部": 15404150}}, "shipments": {"count": 365, "amount": 188834638, "trend": [{"m": "2024-07", "amt": 687850}, {"m": "2024-08", "amt": 6642830}, {"m": "2024-09", "amt": 4078758}, {"m": "2024-10", "amt": 4256823}, {"m": "2024-11", "amt": 6739277}, {"m": "2024-12", "amt": 5547500}, {"m": "2025-01", "amt": 10264419}, {"m": "2025-02", "amt": 5141492}, {"m": "2025-03", "amt": 4666600}, {"m": "2025-04", "amt": 6913561}, {"m": "2025-05", "amt": 9031058}, {"m": "2025-06", "amt": 6726755}, {"m": "2025-07", "amt": 13464777}, {"m": "2025-08", "amt": 6138108}, {"m": "2025-09", "amt": 5923975}, {"m": "2025-10", "amt": 10962010}, {"m": "2025-11", "amt": 13093592}, {"m": "2025-12", "amt": 9689284}, {"m": "2026-01", "amt": 12006962}, {"m": "2026-02", "amt": 2761108}, {"m": "2026-03", "amt": 8638473}, {"m": "2026-04", "amt": 9517050}, {"m": "2026-05", "amt": 7740195}, {"m": "2026-06", "amt": 18202181}]}, "purchasing": {"count": 442, "amount": 102583106, "vendors": 40, "top_vendors": [{"name": "大貿易", "code": "324", "amt": 4564628}, {"name": "華材料", "code": "312", "amt": 4544332}, {"name": "凱工業", "code": "104", "amt": 4520872}, {"name": "華工業", "code": "201", "amt": 4355445}, {"name": "耀金屬", "code": "301", "amt": 4101073}, {"name": "勤貿易", "code": "326", "amt": 4099501}, {"name": "耀電子", "code": "204", "amt": 4017200}, {"name": "瑞零件", "code": "314", "amt": 3776894}], "trend": [{"m": "2024-07", "amt": 3951357}, {"m": "2024-08", "amt": 2696695}, {"m": "2024-09", "amt": 3139507}, {"m": "2024-10", "amt": 4470768}, {"m": "2024-11", "amt": 4685756}, {"m": "2024-12", "amt": 4405873}, {"m": "2025-01", "amt": 4643217}, {"m": "2025-02", "amt": 2968487}, {"m": "2025-03", "amt": 4788221}, {"m": "2025-04", "amt": 3971910}, {"m": "2025-05", "amt": 2214223}, {"m": "2025-06", "amt": 3157659}, {"m": "2025-07", "amt": 4903502}, {"m": "2025-08", "amt": 3996492}, {"m": "2025-09", "amt": 3829690}, {"m": "2025-10", "amt": 4552873}, {"m": "2025-11", "amt": 5459457}, {"m": "2025-12", "amt": 6310223}, {"m": "2026-01", "amt": 3671536}, {"m": "2026-02", "amt": 4208682}, {"m": "2026-03", "amt": 4983479}, {"m": "2026-04", "amt": 5662959}, {"m": "2026-05", "amt": 6012502}, {"m": "2026-06", "amt": 3898038}]}, "manufacturing": {"count": 348, "planned": 265600, "produced": 255881, "scrap": 3808, "yield": 98.5, "by_status": {"已確認": 339, "未確認": 9}}, "inventory": {"items": 367, "value": 14870437, "by_category": {"原料": 268, "半成品": 57, "成品": 17, "未分類": 13, "物料": 12}}, "payables": {"count": 403, "total": 91503691, "paid": 64952213, "outstanding": 26551478}, "org": {"departments": 11, "employees": 14}, "meta": {"company": "御策智造學院", "en": "SOVEREIGN INTELLIGENT MANUFACTURING ACADEMY", "source": "ERP DEMO 範例資料庫", "note": "日期已線性換算至 2024–2026；金額單位 NTD"}};
+const GOLD=['#D4AF37','#C69C6D','#E8C77A','#B8860B','#9C7B45'];
+const PAL=['#D4AF37','#5C9DC0','#C69C6D','#6FAF9B','#B98AB0','#7D8FB3','#E8C77A','#4F7CA8'];
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function compact(n){ n=+n; if(Math.abs(n)>=1e8) return (n/1e8).toFixed(2)+' 億';
+  if(Math.abs(n)>=1e4) return Math.round(n/1e4).toLocaleString()+' 萬'; return fmt(n);}
+
+/* ---------- KPI ---------- */
+const kpis=[
+  {lab:'銷售訂單總額',val:'NT$ '+compact(D.sales_orders.amount),sub:D.sales_orders.count+' 張訂單 ・ 均 NT$ '+compact(D.sales_orders.avg)},
+  {lab:'銷貨出貨金額',val:'NT$ '+compact(D.shipments.amount),sub:D.shipments.count+' 張銷貨單'},
+  {lab:'採購總額',val:'NT$ '+compact(D.purchasing.amount),sub:D.purchasing.count+' 張採購 ・ '+D.purchasing.vendors+' 家廠商'},
+  {lab:'製令生產良率',val:D.manufacturing.yield+' %',sub:D.manufacturing.count+' 張製令 ・ 報廢 '+fmt(D.manufacturing.scrap)},
+  {lab:'應付未付餘額',val:'NT$ '+compact(D.payables.outstanding),sub:'已付 '+Math.round(D.payables.paid/D.payables.total*100)+'% / '+D.payables.count+' 筆'},
+  {lab:'往來客戶',val:D.customers.total+' 家',sub:D.org.departments+' 部門 ・ '+D.org.employees+' 員工'},
+];
+document.getElementById('kpis').innerHTML=kpis.map(k=>
+  `<div class="kpi"><div class="lab">${k.lab}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join('');
+
+/* ---------- horizontal bars ---------- */
+function hbars(el, items, color){
+  const max=Math.max(...items.map(i=>i.value))||1;
+  el.innerHTML=items.map((i,ix)=>{
+    const c=color||GOLD[ix%GOLD.length];
+    return `<div class="barrow"><div class="nm" title="${i.label}">${i.label}</div>
+      <div class="track"><div class="fill" style="width:${Math.max(3,i.value/max*100)}%;background:linear-gradient(90deg,#7d6334,${c})"></div></div>
+      <div class="vv">${i.disp||compact(i.value)}</div></div>`;
+  }).join('');
+}
+
+/* ---------- donut ---------- */
+function donut(el, items, opts={}){
+  const tot=items.reduce((s,i)=>s+i.value,0)||1; const R=58,r=36,cx=70,cy=70; let a=-Math.PI/2;
+  let paths='';
+  items.forEach((it,ix)=>{
+    const frac=it.value/tot, a2=a+frac*2*Math.PI;
+    const x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2);
+    const xi2=cx+r*Math.cos(a2),yi2=cy+r*Math.sin(a2),xi1=cx+r*Math.cos(a),yi1=cy+r*Math.sin(a);
+    const lg=frac>0.5?1:0; const col=PAL[ix%PAL.length];
+    paths+=`<path d="M${x1} ${y1} A${R} ${R} 0 ${lg} 1 ${x2} ${y2} L${xi2} ${yi2} A${r} ${r} 0 ${lg} 0 ${xi1} ${yi1} Z" fill="${col}"/>`;
+    a=a2;
+  });
+  const center=opts.center||fmt(tot);
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:16px">
+    <svg width="140" height="140" viewBox="0 0 140 140">${paths}
+      <text x="70" y="66" text-anchor="middle" fill="#E8C77A" font-size="20" font-weight="700">${center}</text>
+      <text x="70" y="84" text-anchor="middle" fill="#93A6BD" font-size="10">${opts.unit||''}</text></svg>
+    <div class="legend" style="flex-direction:column;gap:7px;margin:0">${items.map((it,ix)=>
+      `<span><i style="background:${PAL[ix%PAL.length]}"></i>${it.label}　<b style="color:#cfe">${it.disp||fmt(it.value)}</b></span>`).join('')}</div></div>`;
+}
+
+/* ---------- line/area trend ---------- */
+function trend(el, series){
+  const W=1080,H=240,pl=54,pr=14,pt=16,pb=28; const allM=series[0].pts.map(p=>p.m);
+  const maxv=Math.max(...series.flatMap(s=>s.pts.map(p=>p.v)))||1;
+  const X=i=>pl+(W-pl-pr)*(i/(allM.length-1||1));
+  const Y=v=>pt+(H-pt-pb)*(1-v/maxv);
+  let g='';
+  // y gridlines
+  for(let k=0;k<=4;k++){const v=maxv*k/4,y=Y(v);
+    g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#21405f" stroke-width="1"/>
+        <text x="${pl-8}" y="${y+4}" text-anchor="end" fill="#6f86a3" font-size="10">${compact(v)}</text>`;}
+  // x labels (every 3rd)
+  allM.forEach((m,i)=>{ if(i%3===0||i===allM.length-1) g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="#6f86a3" font-size="9.5">${m.slice(2)}</text>`;});
+  series.forEach(s=>{
+    const pts=s.pts.map((p,i)=>`${X(i)},${Y(p.v)}`).join(' ');
+    if(s.area){ g+=`<polygon points="${pl},${Y(0)} ${pts} ${W-pr},${Y(0)}" fill="${s.color}" opacity="0.12"/>`;}
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s.pts.forEach((p,i)=>{ if(i%2===0) g+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="2.6" fill="${s.color}"/>`;});
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+
+/* ---------- gauge ---------- */
+function gauge(el, pct){
+  const R=64,cx=80,cy=80, a0=Math.PI*0.75, a1=Math.PI*2.25; const frac=pct/100;
+  const arc=(s,e)=>{const x1=cx+R*Math.cos(s),y1=cy+R*Math.sin(s),x2=cx+R*Math.cos(e),y2=cy+R*Math.sin(e),lg=(e-s)>Math.PI?1:0;return `M${x1} ${y1} A${R} ${R} 0 ${lg} 1 ${x2} ${y2}`;};
+  el.innerHTML=`<svg width="170" height="150" viewBox="0 0 160 140">
+    <path d="${arc(a0,a1)}" fill="none" stroke="#0d2238" stroke-width="14" stroke-linecap="round"/>
+    <path d="${arc(a0,a0+(a1-a0)*frac)}" fill="none" stroke="#D4AF37" stroke-width="14" stroke-linecap="round"/>
+    <text x="80" y="84" text-anchor="middle" fill="#E8C77A" font-size="30" font-weight="700">${pct}%</text>
+    <text x="80" y="104" text-anchor="middle" fill="#93A6BD" font-size="11">良率 YIELD</text></svg>
+    <div class="note">已生產 ${fmt(D.manufacturing.produced)} ・ 報廢 ${fmt(D.manufacturing.scrap)}（計畫 ${fmt(D.manufacturing.planned)}）</div>`;
+}
+
+/* ---------- render ---------- */
+trend(document.getElementById('trend'),[
+  {pts:D.sales_orders.trend.map(t=>({m:t.m,v:t.amt})),color:'#D4AF37',area:true},
+  {pts:D.shipments.trend.map(t=>({m:t.m,v:t.amt})),color:'#5C9DC0'},
+]);
+donut(document.getElementById('region'),
+  Object.entries(D.customers.by_region).map(([k,v])=>({label:k,value:v,disp:v+' 家'})),
+  {center:D.customers.total,unit:'家'});
+donut(document.getElementById('regionAmt'),
+  Object.entries(D.sales_orders.by_region).map(([k,v])=>({label:k,value:v,disp:compact(v)})),
+  {center:compact(D.sales_orders.amount),unit:'NT$'});
+hbars(document.getElementById('sales'),
+  D.sales_orders.by_salesperson.map(s=>({label:(s.name||s.code),value:s.amt,disp:compact(s.amt)+' / '+s.cnt+'張'})));
+hbars(document.getElementById('topcust'),
+  D.sales_orders.top_customers.map(c=>({label:c.name,value:c.amt,disp:compact(c.amt)})));
+hbars(document.getElementById('vendor'),
+  D.purchasing.top_vendors.map(v=>({label:v.name,value:v.amt,disp:compact(v.amt)})),'#5C9DC0');
+donut(document.getElementById('pay'),
+  Object.entries(D.customers.by_payment).map(([k,v])=>({label:k,value:v,disp:v+' 家'})),
+  {center:D.customers.total,unit:'家'});
+// 應付 stacked
+(function(){const o=D.payables; const el=document.getElementById('ap');
+  hbars(el,[{label:'憑單總額',value:o.total,disp:compact(o.total)},
+            {label:'已付款',value:o.paid,disp:compact(o.paid)},
+            {label:'未付餘額',value:o.outstanding,disp:compact(o.outstanding)}]);
+})();
+gauge(document.getElementById('yield'),D.manufacturing.yield);
+hbars(document.getElementById('wostatus'),
+  Object.entries(D.manufacturing.by_status).map(([k,v])=>({label:k,value:v,disp:v+' 張'})),'#6FAF9B');
+hbars(document.getElementById('invcat'),
+  Object.entries(D.inventory.by_category).map(([k,v])=>({label:k,value:v,disp:v+' 項'})));
+// customer summary table
+document.getElementById('custTbl').innerHTML=
+  '<tr><th>地區</th><th style="text-align:right">客戶數</th><th style="text-align:right">訂單金額</th></tr>'+
+  Object.keys(D.customers.by_region).map(rg=>
+    `<tr><td>${rg}</td><td class="r">${D.customers.by_region[rg]}</td><td class="r">NT$ ${compact(D.sales_orders.by_region[rg]||0)}</td></tr>`).join('');
+</script>
+</body>
+</html>
